@@ -93,12 +93,18 @@ export interface SiteConfig {
   showreelWidth?: number;
   /** Natural height of showreel video */
   showreelHeight?: number;
-  /** Video URL for Home hero background */
+  /** Video URL for Home hero background (desktop/landscape) */
   heroVideoUrl: string;
   /** Progressive MP4 fallback URL for Home hero background */
   heroFallbackVideoUrl: string;
   /** Poster image URL for Home hero */
   heroPoster: string;
+  /** Video URL for Home hero background (mobile/portrait) */
+  heroMobileVideoUrl: string;
+  /** Progressive MP4 fallback URL for Home mobile hero background */
+  heroMobileFallbackVideoUrl: string;
+  /** Poster image URL for Home mobile hero */
+  heroMobilePoster: string;
   /** Title centered in the Home hero */
   heroTitle: string;
   /** Optional prefix label before heroSubtitleName (leave empty to hide) */
@@ -137,6 +143,9 @@ export const site: SiteConfig = {
   heroVideoUrl: generatedMedia.heroVideoUrl,
   heroFallbackVideoUrl: generatedMedia.heroFallbackVideoUrl,
   heroPoster: generatedMedia.heroPoster,
+  heroMobileVideoUrl: generatedMedia.heroMobileVideoUrl,
+  heroMobileFallbackVideoUrl: generatedMedia.heroMobileFallbackVideoUrl,
+  heroMobilePoster: generatedMedia.heroMobilePoster,
   heroTitle: "BAKR HUSSEIN",
   heroSubtitlePrefix: "",
   heroSubtitleName: ROLE,

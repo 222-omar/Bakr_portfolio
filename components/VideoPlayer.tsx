@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 interface VideoPlayerProps {
   /** Video URL (Cloudinary MP4 or HLS .m3u8) */
@@ -9,6 +10,12 @@ interface VideoPlayerProps {
   fallbackVideoUrl?: string;
   /** Poster image URL */
   poster?: string;
+  /** Optional dedicated vertical/mobile video URL for portrait viewports (used in background variant) */
+  mobileVideoUrl?: string;
+  /** Optional fallback URL for mobile video */
+  mobileFallbackVideoUrl?: string;
+  /** Optional poster image URL for mobile video */
+  mobilePoster?: string;
   /** Natural video width in pixels (used to frame portrait/landscape without cropping) */
   width?: number;
   /** Natural video height in pixels (used to frame portrait/landscape without cropping) */
@@ -26,7 +33,9 @@ interface VideoPlayerProps {
 /**
  * Reliable, instant-start, zero-crop video player:
  * - Preserves the exact native aspect ratio of every video (portrait 9:16 or widescreen 16:9/2:1)
- *   and always renders with `object-contain` so no edges, faces, or titles are ever cropped
+ *   and always renders with `object-contain` in player mode so no edges, faces, or titles are cropped
+ * - In background mode, automatically selects `mobileVideoUrl` on portrait screens and `videoUrl`
+ *   on landscape screens so only the matching video downloads and fills the full viewport cleanly
  * - Uses native HTML5 byte-range streaming (`206 Partial Content`) for Cloudinary MP4 videos
  * - Also supports HLS (`.m3u8`) via native Safari or `hls.js`
  */
@@ -34,6 +43,9 @@ export function VideoPlayer({
   videoUrl = "",
   fallbackVideoUrl = "",
   poster = "",
+  mobileVideoUrl = "",
+  mobileFallbackVideoUrl = "",
+  mobilePoster = "",
   width,
   height,
   title = "Video player",
@@ -42,21 +54,51 @@ export function VideoPlayer({
   className = "",
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [activeSrc, setActiveSrc] = useState(videoUrl.trim());
+  const hasMobileVariant =
+    variant === "background" && Boolean(mobileVideoUrl.trim());
+  const [isPortraitViewport, setIsPortraitViewport] = useState<boolean | null>(
+    hasMobileVariant ? null : false
+  );
+  const [activeSrc, setActiveSrc] = useState(
+    hasMobileVariant ? "" : videoUrl.trim()
+  );
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(
     width && height ? { w: width, h: height } : null
   );
 
+  const useMobile = hasMobileVariant && isPortraitViewport === true;
+  const activePoster = useMobile ? mobilePoster || poster : poster;
+  const trimmedFallback = (
+    useMobile ? mobileFallbackVideoUrl || fallbackVideoUrl : fallbackVideoUrl
+  ).trim();
   const trimmedUrl = activeSrc;
-  const trimmedFallback = fallbackVideoUrl.trim();
   const isHls = trimmedUrl.toLowerCase().includes(".m3u8");
 
   useEffect(() => {
-    setActiveSrc(videoUrl.trim());
+    if (!hasMobileVariant) {
+      setIsPortraitViewport(false);
+      return;
+    }
+    const mq = window.matchMedia("(orientation: portrait)");
+    const update = () => setIsPortraitViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [hasMobileVariant]);
+
+  useEffect(() => {
+    if (hasMobileVariant) {
+      if (isPortraitViewport === null) return;
+      setActiveSrc(
+        isPortraitViewport ? mobileVideoUrl.trim() : videoUrl.trim()
+      );
+    } else {
+      setActiveSrc(videoUrl.trim());
+    }
     setDims(width && height ? { w: width, h: height } : null);
-  }, [videoUrl, width, height]);
+  }, [hasMobileVariant, isPortraitViewport, mobileVideoUrl, videoUrl, width, height]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -158,7 +200,8 @@ export function VideoPlayer({
   };
 
   if (variant === "background") {
-    if (!trimmedUrl) {
+    const hasAnyBackgroundUrl = Boolean(videoUrl.trim() || mobileVideoUrl.trim());
+    if (!hasAnyBackgroundUrl) {
       return (
         <div
           className="absolute inset-0 z-[1]"
@@ -172,19 +215,49 @@ export function VideoPlayer({
 
     return (
       <div className="absolute inset-0 z-[1] overflow-hidden bg-black">
-        <video
-          ref={videoRef}
-          src={isHls ? undefined : trimmedUrl}
-          aria-label={title}
-          poster={poster || undefined}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onError={handleVideoError}
-          className="w-full h-full object-contain landscape:object-cover"
-        />
+        {/* Instant orientation-matched poster before video stream starts */}
+        {!trimmedUrl && (
+          <>
+            {mobilePoster ? (
+              <Image
+                src={mobilePoster}
+                alt=""
+                fill
+                unoptimized
+                aria-hidden="true"
+                className="object-cover landscape:hidden"
+              />
+            ) : null}
+            {poster ? (
+              <Image
+                src={poster}
+                alt=""
+                fill
+                unoptimized
+                aria-hidden="true"
+                className={`object-cover ${
+                  mobilePoster ? "hidden landscape:block" : ""
+                }`}
+              />
+            ) : null}
+          </>
+        )}
+        {trimmedUrl ? (
+          <video
+            key={trimmedUrl}
+            ref={videoRef}
+            src={isHls ? undefined : trimmedUrl}
+            aria-label={title}
+            poster={activePoster || undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onError={handleVideoError}
+            className="w-full h-full object-cover"
+          />
+        ) : null}
       </div>
     );
   }

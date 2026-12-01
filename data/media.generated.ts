@@ -7,6 +7,9 @@ export interface GeneratedMedia {
   heroVideoUrl: string;
   heroFallbackVideoUrl: string;
   heroPoster: string;
+  heroMobileVideoUrl: string;
+  heroMobileFallbackVideoUrl: string;
+  heroMobilePoster: string;
   showreelVideoUrl: string;
   showreelFallbackVideoUrl: string;
   showreelPoster: string;
@@ -20,6 +23,9 @@ export const generatedMedia: GeneratedMedia = {
   "heroVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/q_auto:good/v1796067299/bakr/hero/hero-full.mp4",
   "heroFallbackVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/v1796067299/bakr/hero/hero-full.mp4",
   "heroPoster": "https://res.cloudinary.com/c8xvzvsf/video/upload/so_20.4,f_auto,q_auto/v1796067299/bakr/hero/hero-full.jpg",
+  "heroMobileVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/q_auto:good/v1796086409/bakr/hero/video-mobile.mp4",
+  "heroMobileFallbackVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/v1796086409/bakr/hero/video-mobile.mp4",
+  "heroMobilePoster": "https://res.cloudinary.com/c8xvzvsf/video/upload/so_20.4,f_auto,q_auto/v1796086409/bakr/hero/video-mobile.jpg",
   "showreelVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/q_auto:good/v1796067206/bakr/showreel/bakr-showreel-v4-full-quality.mp4",
   "showreelFallbackVideoUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/v1796067206/bakr/showreel/bakr-showreel-v4-full-quality.mp4",
   "showreelPoster": "https://res.cloudinary.com/c8xvzvsf/video/upload/so_42.3,f_auto,q_auto/v1796067206/bakr/showreel/bakr-showreel-v4-full-quality.jpg",

@@ -19,12 +19,15 @@ export function HomeClient() {
       anchor: "showreel",
       content: (
         <div className="relative w-full min-h-[100dvh] flex flex-col items-center justify-end pb-[120px] sm:pb-[135px] bg-[#0f1015] overflow-hidden text-center">
-          {/* Background hero adaptive HLS video with instant poster and MP4 fallback */}
+          {/* Background hero video (landscape on desktop, dedicated vertical reel on mobile) */}
           <VideoPlayer
             variant="background"
             videoUrl={site.heroVideoUrl}
             fallbackVideoUrl={site.heroFallbackVideoUrl}
             poster={site.heroPoster}
+            mobileVideoUrl={site.heroMobileVideoUrl}
+            mobileFallbackVideoUrl={site.heroMobileFallbackVideoUrl}
+            mobilePoster={site.heroMobilePoster}
             title={`${site.heroTitle} background reel`}
           />
 

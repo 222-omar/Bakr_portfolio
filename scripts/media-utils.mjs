@@ -234,13 +234,22 @@ export function discoverMediaPlan(projectRoot) {
 
     if (/^video[\s_-]*backgroun[gd]$/i.test(n) || /^hero$/i.test(n)) {
       const videos = listFiles(dir.fullPath, VIDEO_EXTENSIONS);
-      if (videos.length > 1) {
+      const mobileVideos = videos.filter((f) =>
+        /(mobile|vertical|portrait)/i.test(f)
+      );
+      const desktopVideos = videos.filter(
+        (f) => !/(mobile|vertical|portrait)/i.test(f)
+      );
+
+      if (desktopVideos.length > 1) {
         warnings.push(
-          `Multiple hero background videos found in "${dir.name}"; using first alphabetically: "${videos[0]}".`
+          `Multiple hero background videos found in "${dir.name}"; using first alphabetically: "${desktopVideos[0]}".`
         );
       }
-      if (videos[0]) {
-        const slug = toAsciiSlug(path.basename(videos[0], path.extname(videos[0])));
+      if (desktopVideos[0]) {
+        const slug = toAsciiSlug(
+          path.basename(desktopVideos[0], path.extname(desktopVideos[0]))
+        );
         items.push({
           slot: "hero",
           category: null,
@@ -250,8 +259,31 @@ export function discoverMediaPlan(projectRoot) {
           resourceType: "video",
           cloudinaryFolder: "bakr/hero",
           publicIdBase: slug,
-          localPath: path.join(dir.fullPath, videos[0]),
-          relativePath: path.relative(projectRoot, path.join(dir.fullPath, videos[0])),
+          localPath: path.join(dir.fullPath, desktopVideos[0]),
+          relativePath: path.relative(
+            projectRoot,
+            path.join(dir.fullPath, desktopVideos[0])
+          ),
+        });
+      }
+      if (mobileVideos[0]) {
+        const slug = toAsciiSlug(
+          path.basename(mobileVideos[0], path.extname(mobileVideos[0]))
+        );
+        items.push({
+          slot: "hero-mobile",
+          category: null,
+          categoryKey: null,
+          projectTitle: "Hero Background (Mobile)",
+          projectSlug: "hero-mobile",
+          resourceType: "video",
+          cloudinaryFolder: "bakr/hero",
+          publicIdBase: slug,
+          localPath: path.join(dir.fullPath, mobileVideos[0]),
+          relativePath: path.relative(
+            projectRoot,
+            path.join(dir.fullPath, mobileVideos[0])
+          ),
         });
       }
       continue;

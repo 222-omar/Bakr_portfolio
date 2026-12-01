@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T23:06:47.627Z",
+  "generatedAt": "2026-12-01T00:53:37.178Z",
   "entries": [
     {
       "relativePath": "commercial\\commercial2_food.mp4",
@@ -153,6 +153,23 @@
       "height": 970,
       "duration": 23.96,
       "bytes": 12952581
+    },
+    {
+      "relativePath": "video_backgroung\\Video_Mobile.mp4",
+      "slot": "hero-mobile",
+      "category": null,
+      "categoryKey": null,
+      "projectTitle": "Hero Background (Mobile)",
+      "projectSlug": "hero-mobile",
+      "resourceType": "video",
+      "cloudName": "c8xvzvsf",
+      "publicId": "bakr/hero/video-mobile",
+      "secureUrl": "https://res.cloudinary.com/c8xvzvsf/video/upload/v1796086409/bakr/hero/video-mobile.mp4",
+      "format": "mp4",
+      "width": 1080,
+      "height": 1920,
+      "duration": 23.966667,
+      "bytes": 47223293
     },
     {
       "relativePath": "video_edit\\Kenda.mp4",

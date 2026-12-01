@@ -13,6 +13,7 @@ const outPath = path.join(projectRoot, "data", "media.generated.ts");
 const CURATED_POSTER_SECONDS = {
   // Site slots
   hero: 20.4,
+  "hero-mobile": 20.4,
   showreel: 42.3,
 
   // Commercial
@@ -102,6 +103,7 @@ function main() {
   const entries = manifest.entries || [];
 
   const heroEntry = entries.find((e) => e.slot === "hero");
+  const heroMobileEntry = entries.find((e) => e.slot === "hero-mobile");
   const showreelEntry = entries.find((e) => e.slot === "showreel");
   const aboutEntries = entries.filter((e) => e.slot === "about");
 
@@ -163,6 +165,13 @@ function main() {
     heroVideoUrl: heroEntry ? buildVideoStreamUrl(heroEntry) : "",
     heroFallbackVideoUrl: heroEntry?.secureUrl || "",
     heroPoster: heroEntry ? buildVideoPosterUrl(heroEntry) : "",
+    heroMobileVideoUrl: heroMobileEntry
+      ? buildVideoStreamUrl(heroMobileEntry)
+      : "",
+    heroMobileFallbackVideoUrl: heroMobileEntry?.secureUrl || "",
+    heroMobilePoster: heroMobileEntry
+      ? buildVideoPosterUrl(heroMobileEntry)
+      : "",
     showreelVideoUrl: showreelEntry ? buildVideoStreamUrl(showreelEntry) : "",
     showreelFallbackVideoUrl: showreelEntry?.secureUrl || "",
     showreelPoster: showreelEntry ? buildVideoPosterUrl(showreelEntry) : "",
@@ -186,6 +195,9 @@ export interface GeneratedMedia {
   heroVideoUrl: string;
   heroFallbackVideoUrl: string;
   heroPoster: string;
+  heroMobileVideoUrl: string;
+  heroMobileFallbackVideoUrl: string;
+  heroMobilePoster: string;
   showreelVideoUrl: string;
   showreelFallbackVideoUrl: string;
   showreelPoster: string;
