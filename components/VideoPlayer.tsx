@@ -183,7 +183,7 @@ export function VideoPlayer({
           playsInline
           preload="auto"
           onError={handleVideoError}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain landscape:object-cover"
         />
       </div>
     );
