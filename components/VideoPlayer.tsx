@@ -26,6 +26,8 @@ interface VideoPlayerProps {
   emptyMessage?: string;
   /** "player" shows bottom-left Pause/Mute controls; "background" is full-bleed silent hero loop */
   variant?: "player" | "background";
+  /** Optional CSS maxHeight expression for player mode */
+  maxHeight?: string;
   /** Optional override classes for container */
   className?: string;
 }
@@ -51,9 +53,12 @@ export function VideoPlayer({
   title = "Video player",
   emptyMessage = "Video coming soon",
   variant = "player",
+  maxHeight,
   className = "",
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const userToggledMuteRef = useRef(false);
+  const muteButtonRef = useRef<HTMLButtonElement>(null);
   const hasMobileVariant =
     variant === "background" && Boolean(mobileVideoUrl.trim());
   const [isPortraitViewport, setIsPortraitViewport] = useState<boolean | null>(
@@ -63,7 +68,7 @@ export function VideoPlayer({
     hasMobileVariant ? "" : videoUrl.trim()
   );
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(variant === "background");
   const [dims, setDims] = useState<{ w: number; h: number } | null>(
     width && height ? { w: width, h: height } : null
   );
@@ -106,16 +111,75 @@ export function VideoPlayer({
 
     let hlsInstance: { destroy: () => void } | null = null;
     let cancelled = false;
+    let removeUnlockListener: (() => void) | null = null;
+
+    const attachAutoUnmuteOnGesture = () => {
+      if (removeUnlockListener || userToggledMuteRef.current) return;
+      const unlock = (event: Event) => {
+        if (
+          muteButtonRef.current &&
+          event.target instanceof Node &&
+          muteButtonRef.current.contains(event.target)
+        ) {
+          return;
+        }
+        if (!cancelled && !userToggledMuteRef.current && videoRef.current) {
+          videoRef.current.muted = false;
+          setIsMuted(false);
+        }
+        cleanup();
+      };
+      const cleanup = () => {
+        document.removeEventListener("pointerdown", unlock, true);
+        document.removeEventListener("keydown", unlock, true);
+        removeUnlockListener = null;
+      };
+      document.addEventListener("pointerdown", unlock, true);
+      document.addEventListener("keydown", unlock, true);
+      removeUnlockListener = cleanup;
+    };
 
     const startPlayback = () => {
-      video.muted = true;
+      if (variant === "background") {
+        video.muted = true;
+        video
+          .play()
+          .then(() => {
+            if (!cancelled) setIsPlaying(true);
+          })
+          .catch(() => {
+            if (!cancelled) setIsPlaying(false);
+          });
+        return;
+      }
+
+      // Player mode: play unmuted by default; only fall back to muted if browser
+      // blocks unmuted autoplay on a cold page load without prior user gesture.
+      const desiredMuted = userToggledMuteRef.current ? video.muted : false;
+      video.muted = desiredMuted;
       video
         .play()
         .then(() => {
-          if (!cancelled) setIsPlaying(true);
+          if (!cancelled) {
+            setIsPlaying(true);
+            setIsMuted(desiredMuted);
+          }
         })
         .catch(() => {
-          if (!cancelled) setIsPlaying(false);
+          if (cancelled) return;
+          video.muted = true;
+          setIsMuted(true);
+          video
+            .play()
+            .then(() => {
+              if (!cancelled) {
+                setIsPlaying(true);
+                attachAutoUnmuteOnGesture();
+              }
+            })
+            .catch(() => {
+              if (!cancelled) setIsPlaying(false);
+            });
         });
     };
 
@@ -157,11 +221,14 @@ export function VideoPlayer({
 
     return () => {
       cancelled = true;
+      if (removeUnlockListener) {
+        removeUnlockListener();
+      }
       if (hlsInstance) {
         hlsInstance.destroy();
       }
     };
-  }, [trimmedUrl, trimmedFallback, isHls]);
+  }, [trimmedUrl, trimmedFallback, isHls, variant]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -194,6 +261,7 @@ export function VideoPlayer({
     const video = videoRef.current;
     if (!video) return;
 
+    userToggledMuteRef.current = true;
     const nextMuted = !video.muted;
     video.muted = nextMuted;
     setIsMuted(nextMuted);
@@ -271,7 +339,7 @@ export function VideoPlayer({
 
   const isPortrait = dims ? dims.h > dims.w : false;
   const aspectRatioValue = dims ? `${dims.w} / ${dims.h}` : "16 / 9";
-  const maxHeightExpr = "min(68dvh, calc(100dvh - 235px))";
+  const maxHeightExpr = maxHeight || "min(68dvh, calc(100dvh - 235px))";
   const playerContainerStyle = trimmedUrl
     ? isPortrait && dims
       ? {
@@ -355,6 +423,7 @@ export function VideoPlayer({
             </button>
 
             <button
+              ref={muteButtonRef}
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? "Unmute video" : "Mute video"}
